@@ -1,0 +1,44 @@
+{
+  "scene": "cube",
+  "platform": "basys3_L4",
+  "lanes": 4,
+  "width": 160,
+  "height": 120,
+  "triangles": 12,
+  "culled": 6,
+  "fpga": {
+    "cycles": 3978,
+    "tested": 14890,
+    "inside": 5675,
+    "written": 5675
+  },
+  "golden": {
+    "tested": 14890,
+    "inside": 5675,
+    "written": 5675,
+    "predicted_cycles": 3978
+  },
+  "cycle_model_error": 0,
+  "pixels_different": 0,
+  "crc32_fpga": "849f18f2",
+  "crc32_golden": "849f18f2",
+  "cpu_ms_per_frame": 0.015523,
+  "checks": {
+    "frame_identical": true,
+    "tested_match": true,
+    "inside_match": true,
+    "written_match": true
+  },
+  "pass": true,
+  "host_timing": {
+    "lanes": 4,
+    "baud": 921600,
+    "upload_s": 0.021229099998890888,
+    "draw_roundtrip_s": [
+      0.011740199995983858
+    ],
+    "readback_s": 0.42967670000507496,
+    "upload_bytes": 324,
+    "clear_s": 0.01654870000493247
+  }
+}

@@ -8,10 +8,10 @@
  Usage   : python pc/run_board.py cube --port COM5 [--baud 921600] [--draws 10]
              --draws N   repeat DRAW N times (the GPU keeps the triangles) to
                          get a stable cycle count; the frame is read once at the end
- Writes  : results/<scene>_basys3.bin         every reply byte (for compare.py)
-           results/<scene>_basys3_timing.json upload / draw / readback seconds
- Then    : python pc/compare.py <scene> results/<scene>_basys3.bin --tag basys3
-                                --timing results/<scene>_basys3_timing.json
+ Writes  : results/<scene>_basys3_L<N>.bin          every reply byte (for compare.py)
+           results/<scene>_basys3_L<N>_timing.json  lanes, upload / draw / readback seconds
+           (N = lanes, read from the GPU's PING reply)
+ Then    : the exact compare.py command is printed at the end
 ==============================================================================
 """
 import argparse
@@ -53,10 +53,13 @@ def main():
     pong = read_exact(ser, 4, "PING")
     if pong[:3] != b"GPU":
         sys.exit(f"unexpected PING reply {pong.hex()} (expected 475055..)")
-    print(f"GPU found on {a.port}, version {pong[3]}")
+    version, lanes = (pong[3] >> 4), (pong[3] & 0x0F)
+    if version < 2:                       # Phase A bitstream: 1 lane, old ID byte
+        lanes = 1
+    print(f"GPU found on {a.port}, version {max(version, 1)}, {lanes} lane(s)")
 
     replies = bytearray()
-    t = {"baud": a.baud, "upload_s": 0.0, "draw_roundtrip_s": [], "readback_s": 0.0,
+    t = {"lanes": lanes, "baud": a.baud, "upload_s": 0.0, "draw_roundtrip_s": [], "readback_s": 0.0,
          "upload_bytes": 0, "clear_s": 0.0}
     upload_start = None
     for op, cmd in cmds:
@@ -92,11 +95,15 @@ def main():
             t["clear_s"] = time.perf_counter() - t0
     ser.close()
 
-    out = os.path.join(ROOT, "results", f"{a.scene}_basys3.bin")
+    tag = f"basys3_L{lanes}"
+    out = os.path.join(ROOT, "results", f"{a.scene}_{tag}.bin")
+    tpath = os.path.join(ROOT, "results", f"{a.scene}_{tag}_timing.json")
     open(out, "wb").write(bytes(replies))
-    json.dump(t, open(os.path.join(ROOT, "results", f"{a.scene}_basys3_timing.json"), "w"), indent=2)
+    json.dump(t, open(tpath, "w"), indent=2)
     print(f"upload {t['upload_bytes']} B in {t['upload_s']:.3f} s, readback {t['readback_s']:.3f} s")
     print(f"saved {out}")
+    print("next:  python pc\\compare.py "
+          f"{a.scene} results\\{a.scene}_{tag}.bin --tag {tag} --timing results\\{a.scene}_{tag}_timing.json")
 
 
 if __name__ == "__main__":

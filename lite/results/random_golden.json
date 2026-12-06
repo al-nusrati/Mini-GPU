@@ -3,6 +3,7 @@
   "triangles": 500, "culled": 17,
   "tested": 56515, "inside": 15126, "written": 12584,
   "predicted_cycles": 59501,
+  "predicted_cycles_by_lanes": {"1": 59501, "2": 33920, "4": 20934, "8": 14707},
   "crc32": "132b3075",
-  "cpu_ms_per_frame": 0.153197, "cpu_runs": 1762
+  "cpu_ms_per_frame": 0.178850, "cpu_runs": 1532
 }

@@ -37,8 +37,12 @@ struct Tri {
     uint16_t color;
 };
 
+const int NLANE = 4;
+const int LANE_LIST[NLANE] = { 1, 2, 4, 8 };   // lane counts the hardware supports
+
 struct Counters {
     uint64_t tested = 0, inside = 0, written = 0, culled = 0, cycles_raster = 0;
+    uint64_t cycles_lanes[NLANE] = { 0, 0, 0, 0 };   // same, for 1/2/4/8 lanes
 };
 
 const int CYCLES_CULLED = 5;     // FETCH LATCH SETUP1 SETUP2 NEXT
@@ -104,6 +108,7 @@ void rasterTri(const Tri& t, uint16_t* depth, uint16_t* color, Counters& k)
     if (area <= 0 || minx > maxx || miny > maxy) {
         k.culled++;
         k.cycles_raster += CYCLES_CULLED;
+        for (int l = 0; l < NLANE; ++l) k.cycles_lanes[l] += CYCLES_CULLED;
         return;
     }
 
@@ -135,6 +140,12 @@ void rasterTri(const Tri& t, uint16_t* depth, uint16_t* color, Counters& k)
         r0 += b0;  r1 += b1;  r2 += b2;  zr += t.dzdy;  addr_r += W;
     }
     k.cycles_raster += CYCLES_DRAWN + (uint64_t)(maxx - minx + 1) * (maxy - miny + 1);
+    // N lanes: each row is walked in groups of N pixels aligned to x = multiple of N
+    for (int l = 0; l < NLANE; ++l) {
+        int sh = (LANE_LIST[l] == 1) ? 0 : (LANE_LIST[l] == 2) ? 1 : (LANE_LIST[l] == 4) ? 2 : 3;
+        uint64_t groups = (uint64_t)((maxx >> sh) - (minx >> sh) + 1);
+        k.cycles_lanes[l] += CYCLES_DRAWN + groups * (uint64_t)(maxy - miny + 1);
+    }
 }
 
 void drawAll(const std::vector<Tri>& tris, uint16_t* depth, uint16_t* color, Counters& k)
@@ -223,13 +234,18 @@ int main(int argc, char** argv)
     fwrite(fb.data(), 1, fb.size(), fo);  fclose(fo);
 
     uint64_t cycles = draws ? k.cycles_raster + CYCLES_FIXED : 0;
+    uint64_t cl[NLANE];
+    for (int l = 0; l < NLANE; ++l) cl[l] = draws ? k.cycles_lanes[l] + CYCLES_FIXED : 0;
     FILE* fj = fopen((pre + "_golden.json").c_str(), "w");
     fprintf(fj, "{\n  \"width\": %d, \"height\": %d,\n  \"triangles\": %zu, \"culled\": %llu,\n"
                 "  \"tested\": %llu, \"inside\": %llu, \"written\": %llu,\n"
-                "  \"predicted_cycles\": %llu,\n  \"crc32\": \"%08x\",\n  \"cpu_ms_per_frame\": %.6f, \"cpu_runs\": %d\n}\n",
+                "  \"predicted_cycles\": %llu,\n"
+                "  \"predicted_cycles_by_lanes\": {\"1\": %llu, \"2\": %llu, \"4\": %llu, \"8\": %llu},\n  \"crc32\": \"%08x\",\n  \"cpu_ms_per_frame\": %.6f, \"cpu_runs\": %d\n}\n",
             W, H, tris.size(), (unsigned long long)k.culled,
             (unsigned long long)k.tested, (unsigned long long)k.inside, (unsigned long long)k.written,
-            (unsigned long long)cycles, crc, cpuMs, runs);
+            (unsigned long long)cycles,
+            (unsigned long long)cl[0], (unsigned long long)cl[1], (unsigned long long)cl[2], (unsigned long long)cl[3],
+            crc, cpuMs, runs);
     fclose(fj);
 
     printf("golden: %zu tris (%llu culled), tested %llu, inside %llu, written %llu\n",
@@ -237,5 +253,7 @@ int main(int argc, char** argv)
            (unsigned long long)k.inside, (unsigned long long)k.written);
     printf("        predicted FPGA cycles %llu, CRC32 %08x, CPU %.4f ms/frame (%d runs)\n",
            (unsigned long long)cycles, crc, cpuMs, runs);
+    printf("        cycles by lanes: N=1 %llu, N=2 %llu, N=4 %llu, N=8 %llu\n",
+           (unsigned long long)cl[0], (unsigned long long)cl[1], (unsigned long long)cl[2], (unsigned long long)cl[3]);
     return 0;
 }

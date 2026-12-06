@@ -32,6 +32,8 @@ def main():
     ap.add_argument("--tag", default="sim")
     ap.add_argument("--timing", help="optional json with host timings (from run_board.py)")
     ap.add_argument("--skip", type=int, default=0, help="ignore this many leading reply bytes (e.g. 4 for a PING)")
+    ap.add_argument("--lanes", type=int, default=0,
+                    help="pixel lanes in the hardware (1, 2, 4, 8). Default: read from --timing, else 1")
     a = ap.parse_args()
 
     res_dir = os.path.join(ROOT, "results")
@@ -43,7 +45,7 @@ def main():
     else:                                                 # board output: raw bytes
         replies = open(a.replies, "rb").read()
     if a.skip:
-        print(f"skipped leading bytes: {replies[:a.skip].hex()}  (PING reply should be 47505501 = 'GPU' v1)")
+        print(f"skipped leading bytes: {replies[:a.skip].hex()}  (PING reply: 475055 = 'GPU', then 0x2N = version 2, N lanes)")
         replies = replies[a.skip:]
 
     r = P.parse_replies(scene, replies, golden["width"], golden["height"])
@@ -60,7 +62,11 @@ def main():
         "inside_match":  last["inside"]  == golden["inside"],
         "written_match": last["written"] == golden["written"],
     }
-    cyc_err = last["cycles"] - golden["predicted_cycles"]
+    timing = json.load(open(a.timing)) if a.timing else {}
+    lanes = a.lanes or timing.get("lanes", 1)
+    by_lanes = golden.get("predicted_cycles_by_lanes", {"1": golden["predicted_cycles"]})
+    predicted = by_lanes[str(lanes)]
+    cyc_err = last["cycles"] - predicted
 
     # images
     P.write_png(os.path.join(res_dir, f"{a.scene}_golden.png"), P.frame_to_rgb(golden_fb, w, h), w, h)
@@ -72,9 +78,10 @@ def main():
     P.write_png(os.path.join(res_dir, f"{a.scene}_{a.tag}_diff.png"), bytes(drgb), w, h)
 
     out = {
-        "scene": a.scene, "platform": a.tag, "width": w, "height": h,
+        "scene": a.scene, "platform": a.tag, "lanes": lanes, "width": w, "height": h,
         "triangles": golden["triangles"], "culled": golden["culled"],
-        "fpga": last, "golden": {k: golden[k] for k in ("tested", "inside", "written", "predicted_cycles")},
+        "fpga": last, "golden": {"tested": golden["tested"], "inside": golden["inside"],
+                                 "written": golden["written"], "predicted_cycles": predicted},
         "cycle_model_error": cyc_err,
         "pixels_different": diff, "crc32_fpga": f"{zlib.crc32(fb) & 0xFFFFFFFF:08x}",
         "crc32_golden": golden["crc32"], "cpu_ms_per_frame": golden["cpu_ms_per_frame"],
@@ -87,7 +94,7 @@ def main():
     print(f"[{a.tag}] {a.scene}: pixels different = {diff}, "
           f"tested {last['tested']}/{golden['tested']}, inside {last['inside']}/{golden['inside']}, "
           f"written {last['written']}/{golden['written']}")
-    print(f"         cycles = {last['cycles']} (model predicted {golden['predicted_cycles']}, error {cyc_err})")
+    print(f"         lanes = {lanes}, cycles = {last['cycles']} (model predicted {predicted}, error {cyc_err})")
     for k, v in checks.items():
         print(f"         [{'PASS' if v else 'FAIL'}] {k}")
     print("RESULT:", "PASS" if out["pass"] else "FAIL")

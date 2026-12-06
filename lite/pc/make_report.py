@@ -33,7 +33,7 @@ def main():
         cyc = r["fpga"]["cycles"]
         fpga_ms = cyc / (a.mhz * 1e3)
         row = {
-            "scene": r["scene"], "platform": r["platform"], "pass": r["pass"],
+            "scene": r["scene"], "platform": r["platform"], "lanes": r.get("lanes", 1), "pass": r["pass"],
             "triangles": r["triangles"], "culled": r["culled"],
             "pixels_tested": r["fpga"]["tested"], "pixels_written": r["fpga"]["written"],
             "fpga_cycles": cyc, "fpga_ms": round(fpga_ms, 4),
@@ -63,7 +63,7 @@ def main():
         for r in rows:
             f.write("| " + " | ".join("" if r[k] is None else str(r[k]) for k in keys) + " |\n")
     for r in rows:
-        print(f"{r['scene']:8s} {r['platform']:7s} pass={r['pass']}  fpga {r['fpga_ms']} ms  "
+        print(f"{r['scene']:8s} {r['platform']:10s} N={r['lanes']}  pass={r['pass']}  fpga {r['fpga_ms']} ms  "
               f"cpu {r['cpu_ms']} ms  x{r['speedup_vs_cpu']}  {r['Mpix_per_s']} Mpix/s")
     print("wrote results/results_table.csv and .md")
 

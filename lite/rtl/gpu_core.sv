@@ -5,7 +5,7 @@
 //            registers. The core itself is IDENTICAL on both boards.
 //
 //  Commands (host -> GPU)                         Reply (GPU -> host)
-//    0x00 PING                                     'G' 'P' 'U' VERSION
+//    0x00 PING                                     'G' 'P' 'U' {VERSION, LANES}
 //    0x01 CLEAR      color(2)                      0xA0 when done
 //    0x02 LOAD_TRI   26 bytes (see rasterizer.sv)  none
 //    0x03 DRAW                                     0xD0 + cycles(4) tested(4)
@@ -16,11 +16,16 @@
 //  can be repeated for timing; RESET_TRIS empties the triangle list.
 //
 //  Byte interfaces (valid/ready): a byte moves when valid && ready.
+//
+//  >>> LANES: the number of pixels drawn per clock (1, 2, 4 or 8). <<<
+//  Change ONLY the default below; basys3_top and the testbenches use it.
+//  PING's 4th byte = {version 2, LANES}, e.g. 0x24 for 4 lanes.
 // ============================================================================
 module gpu_core #(
     parameter int W        = 160,
     parameter int H        = 120,
-    parameter int MAX_TRIS = 1024
+    parameter int MAX_TRIS = 1024,
+    parameter int LANES    = 4             // <<< 1, 2, 4 or 8
 ) (
     input  logic        clk,
     input  logic        rst_n,
@@ -35,10 +40,12 @@ module gpu_core #(
     output logic        overflow,              // too many triangles loaded
     output logic [$clog2(MAX_TRIS):0] tri_count
 );
-    localparam int N       = W * H;
-    localparam int AW      = $clog2(N);
     localparam int IW      = $clog2(MAX_TRIS);
-    localparam logic [7:0] VERSION = 8'd1;
+    localparam int LG      = $clog2(LANES);
+    localparam int BW      = W / LANES;           // bank row width
+    localparam int BAW     = $clog2(W * H / LANES);
+    localparam int RBW     = (LANES > 1) ? LG : 1;
+    localparam logic [7:0] PING_ID = {4'd2, 4'(LANES)};
 
     typedef enum logic [3:0] {S_IDLE, S_GET, S_CLEAR, S_DRAW, S_SEND,
                               S_RD_ADDR, S_RD_LO, S_RD_HI} state_t;
@@ -50,8 +57,15 @@ module gpu_core #(
                                               // after 2 bytes (CLEAR): at [207:192]
     logic [135:0] reply;                      // up to 17 bytes
     logic [4:0]   reply_len;
-    logic [AW-1:0] rb_addr;
-    logic [15:0]  rb_data;
+    // readback walks the screen row by row; each pixel is read from its bank
+    logic [$clog2(W)-1:0] rb_x;
+    logic [$clog2(H)-1:0] rb_y;
+    logic [BAW-1:0]       rb_row;                 // rb_y * BW
+    logic [BAW-1:0]       rb_addr;
+    logic [RBW-1:0]       rb_bank;
+    logic [15:0]          rb_data;
+    assign rb_addr = rb_row + (BAW'(rb_x) >> LG);
+    assign rb_bank = (LANES > 1) ? RBW'(rb_x) : '0;
     logic [31:0]  cycles;
 
     // ---------------- triangle memory --------------------------------------
@@ -67,21 +81,22 @@ module gpu_core #(
     /* verilator lint_off UNUSEDSIGNAL */
     logic r_busy;                                 // kept for an ILA probe
     /* verilator lint_on UNUSEDSIGNAL */
-    logic f_valid;  logic [AW-1:0] f_addr;  logic [15:0] f_depth, f_color;
+    logic [LANES-1:0] f_valid;  logic [BAW-1:0] f_addr;
+    logic [16*LANES-1:0] f_depth;  logic [15:0] f_color;
     logic [31:0] pix_tested, pix_inside, pix_written;
     logic clr_start, clr_busy;
 
-    rasterizer #(.W(W), .H(H), .MAX_TRIS(MAX_TRIS)) u_rast (
+    rasterizer #(.W(W), .H(H), .MAX_TRIS(MAX_TRIS), .LANES(LANES)) u_rast (
         .clk(clk), .rst_n(rst_n), .start(r_start), .tri_count(tri_count),
         .tri_raddr(tri_raddr), .tri_rdata(tri_rdata), .busy(r_busy), .done(r_done),
         .frag_valid(f_valid), .frag_addr(f_addr), .frag_depth(f_depth), .frag_color(f_color),
         .pix_tested(pix_tested), .pix_inside(pix_inside));
 
-    depth_unit #(.W(W), .H(H)) u_depth (
+    depth_unit #(.W(W), .H(H), .LANES(LANES)) u_depth (
         .clk(clk), .rst_n(rst_n),
         .frag_valid(f_valid), .frag_addr(f_addr), .frag_depth(f_depth), .frag_color(f_color),
         .clear_start(clr_start), .clear_color(payload[207:192]), .clear_busy(clr_busy),
-        .rb_addr(rb_addr), .rb_data(rb_data),
+        .rb_addr(rb_addr), .rb_bank(rb_bank), .rb_data(rb_data),
         .count_reset(r_start), .pix_written(pix_written));
 
     // ---------------- byte interfaces --------------------------------------
@@ -103,7 +118,8 @@ module gpu_core #(
         if (!rst_n) begin
             state <= S_IDLE;  tri_count <= '0;  overflow <= 1'b0;
             got <= '0;  need <= '0;  cmd <= '0;  payload <= '0;
-            reply <= '0;  reply_len <= '0;  rb_addr <= '0;  cycles <= '0;
+            reply <= '0;  reply_len <= '0;  cycles <= '0;
+            rb_x <= '0;  rb_y <= '0;  rb_row <= '0;
             tri_we <= 1'b0;  r_start <= 1'b0;  clr_start <= 1'b0;
         end else begin
             tri_we    <= 1'b0;
@@ -116,11 +132,11 @@ module gpu_core #(
                 cmd <= in_data;
                 got <= '0;
                 case (in_data)
-                    8'h00: begin reply <= 136'({VERSION, 8'h55, 8'h50, 8'h47}); reply_len <= 5'd4; state <= S_SEND; end
+                    8'h00: begin reply <= 136'({PING_ID, 8'h55, 8'h50, 8'h47}); reply_len <= 5'd4; state <= S_SEND; end
                     8'h01: begin need <= 5'd2;  state <= S_GET; end
                     8'h02: begin need <= 5'd26; state <= S_GET; end
                     8'h03: begin r_start <= 1'b1; cycles <= '0; state <= S_DRAW; end
-                    8'h04: begin rb_addr <= '0; state <= S_RD_ADDR; end
+                    8'h04: begin rb_x <= '0; rb_y <= '0; rb_row <= '0; state <= S_RD_ADDR; end
                     8'h05: begin tri_count <= '0; overflow <= 1'b0;
                                  reply <= 136'(8'hA0); reply_len <= 5'd1; state <= S_SEND; end
                     default: ;                                    // ignore unknown bytes
@@ -164,8 +180,12 @@ module gpu_core #(
             S_RD_ADDR: state <= S_RD_LO;                     // RAM read in flight
             S_RD_LO:   if (out_ready) state <= S_RD_HI;
             S_RD_HI:   if (out_ready) begin
-                if (rb_addr == AW'(N - 1)) state <= S_IDLE;
-                else begin rb_addr <= rb_addr + 1'b1; state <= S_RD_ADDR; end
+                state <= S_RD_ADDR;
+                if (rb_x == ($bits(rb_x))'(W - 1)) begin
+                    rb_x <= '0;
+                    if (rb_y == ($bits(rb_y))'(H - 1)) state <= S_IDLE;
+                    else begin rb_y <= rb_y + 1'b1; rb_row <= rb_row + BAW'(BW); end
+                end else rb_x <= rb_x + 1'b1;
             end
 
             default: state <= S_IDLE;
