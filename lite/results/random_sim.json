@@ -1,0 +1,32 @@
+{
+  "scene": "random",
+  "platform": "sim",
+  "width": 160,
+  "height": 120,
+  "triangles": 500,
+  "culled": 17,
+  "fpga": {
+    "cycles": 59501,
+    "tested": 56515,
+    "inside": 15126,
+    "written": 12584
+  },
+  "golden": {
+    "tested": 56515,
+    "inside": 15126,
+    "written": 12584,
+    "predicted_cycles": 59501
+  },
+  "cycle_model_error": 0,
+  "pixels_different": 0,
+  "crc32_fpga": "132b3075",
+  "crc32_golden": "132b3075",
+  "cpu_ms_per_frame": 0.153197,
+  "checks": {
+    "frame_identical": true,
+    "tested_match": true,
+    "inside_match": true,
+    "written_match": true
+  },
+  "pass": true
+}

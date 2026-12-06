@@ -1,0 +1,32 @@
+{
+  "scene": "grid",
+  "platform": "basys3",
+  "width": 160,
+  "height": 120,
+  "triangles": 96,
+  "culled": 0,
+  "fpga": {
+    "cycles": 42329,
+    "tested": 41750,
+    "inside": 19200,
+    "written": 19200
+  },
+  "golden": {
+    "tested": 41750,
+    "inside": 19200,
+    "written": 19200,
+    "predicted_cycles": 42329
+  },
+  "cycle_model_error": 0,
+  "pixels_different": 0,
+  "crc32_fpga": "4e241dd4",
+  "crc32_golden": "4e241dd4",
+  "cpu_ms_per_frame": 0.048347,
+  "checks": {
+    "frame_identical": true,
+    "tested_match": true,
+    "inside_match": true,
+    "written_match": true
+  },
+  "pass": true
+}

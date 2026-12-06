@@ -1,0 +1,32 @@
+{
+  "scene": "cube",
+  "platform": "top",
+  "width": 160,
+  "height": 120,
+  "triangles": 12,
+  "culled": 6,
+  "fpga": {
+    "cycles": 14959,
+    "tested": 14890,
+    "inside": 5675,
+    "written": 5675
+  },
+  "golden": {
+    "tested": 14890,
+    "inside": 5675,
+    "written": 5675,
+    "predicted_cycles": 14959
+  },
+  "cycle_model_error": 0,
+  "pixels_different": 0,
+  "crc32_fpga": "849f18f2",
+  "crc32_golden": "849f18f2",
+  "cpu_ms_per_frame": 0.016157,
+  "checks": {
+    "frame_identical": true,
+    "tested_match": true,
+    "inside_match": true,
+    "written_match": true
+  },
+  "pass": true
+}
