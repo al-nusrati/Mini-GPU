@@ -37,8 +37,8 @@
 #define REG_RX     0x08
 #define REG_ID     0x0C
 
-#define W 160
-#define H 120
+#define W 320
+#define H 240
 #define DUMP_FRAME 0
 
 static uint16_t frame[W * H];
@@ -82,7 +82,7 @@ static uint32_t crc32(const uint8_t* d, uint32_t n)
  * ------------------------------------------------------------------------- */
 typedef struct { int16_t x0, y0, x1, y1, x2, y2; int32_t z0, dzdx, dzdy; uint16_t color; } Tri;
 
-static Tri      tris[1024];
+static Tri      tris[2048];
 static uint16_t sw_depth[W * H], sw_color[W * H];
 
 static int16_t rd16(const uint8_t* p) { return (int16_t)(p[0] | (p[1] << 8)); }
@@ -178,7 +178,7 @@ int main(void)
     for (uint32_t j = 0; j < SCENE_LEN; j += cmd_size(SCENE[j])) {
         const uint8_t* p = &SCENE[j + 1];
         if (SCENE[j] == 0x01) clear_color = (uint16_t)rd16(p);
-        if (SCENE[j] == 0x02 && ntri < 1024) {
+        if (SCENE[j] == 0x02 && ntri < 2048) {
             Tri* t = &tris[ntri++];
             t->x0 = rd16(p); t->y0 = rd16(p + 2); t->x1 = rd16(p + 4); t->y1 = rd16(p + 6);
             t->x2 = rd16(p + 8); t->y2 = rd16(p + 10);

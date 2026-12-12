@@ -35,9 +35,9 @@
 //  takes at least 6 cycles, so the hazard never occurs.
 // ============================================================================
 module rasterizer #(
-    parameter int W        = 160,
-    parameter int H        = 120,
-    parameter int MAX_TRIS = 1024,
+    parameter int W        = 320,
+    parameter int H        = 240,
+    parameter int MAX_TRIS = 2048,
     parameter int LANES    = 1
 ) (
     input  logic                         clk,

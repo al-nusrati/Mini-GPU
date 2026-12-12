@@ -12,9 +12,9 @@
 //    0x0C R  ID      0x47505501 ("GPU" v1)
 // ============================================================================
 module gpu_axil #(
-    parameter W        = 160,
-    parameter H        = 120,
-    parameter MAX_TRIS = 1024
+    parameter W        = 320,
+    parameter H        = 240,
+    parameter MAX_TRIS = 2048
 ) (
     input  wire        s_axi_aclk,
     input  wire        s_axi_aresetn,

@@ -1,0 +1,9 @@
+{
+  "width": 320, "height": 240,
+  "triangles": 2000, "culled": 1176,
+  "tested": 79677, "inside": 19762, "written": 19028,
+  "predicted_cycles": 90504,
+  "predicted_cycles_by_lanes": {"1": 90504, "2": 54157, "4": 35974, "8": 26704},
+  "crc32": "97a4c3c6",
+  "cpu_ms_per_frame": 0.204636, "cpu_runs": 1208
+}

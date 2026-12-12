@@ -1,0 +1,48 @@
+newmtl floor_a
+Kd 0.800 0.620 0.400
+
+newmtl floor_b
+Kd 0.620 0.440 0.260
+
+newmtl wall
+Kd 0.920 0.880 0.780
+
+newmtl wall_l
+Kd 0.850 0.900 0.950
+
+newmtl window
+Kd 0.450 0.750 1.000
+
+newmtl frame
+Kd 0.950 0.950 0.950
+
+newmtl table
+Kd 0.550 0.330 0.180
+
+newmtl chair
+Kd 0.850 0.250 0.220
+
+newmtl shelf
+Kd 0.400 0.260 0.150
+
+newmtl book_r
+Kd 0.900 0.200 0.200
+
+newmtl book_g
+Kd 0.250 0.750 0.350
+
+newmtl book_b
+Kd 0.250 0.400 0.900
+
+newmtl book_y
+Kd 0.950 0.800 0.200
+
+newmtl lamp
+Kd 1.000 0.900 0.400
+
+newmtl pole
+Kd 0.300 0.300 0.320
+
+newmtl rug
+Kd 0.550 0.250 0.550
+

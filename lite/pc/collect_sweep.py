@@ -5,7 +5,8 @@
  Purpose : Reads results/sweep_L<N>/{util,timing,power}.rpt written by
            vivado/lane_sweep.tcl and makes one table for the paper:
              results/lane_sweep.csv  (+ printed)
- Usage   : python pc/collect_sweep.py
+ Usage   : python pc/collect_sweep.py            (Basys3 sweep: results/sweep_L<N>)
+           python pc/collect_sweep.py zynq       (Zynq sweep:   results/zsweep_L<N>)
 ==============================================================================
 """
 import csv
@@ -19,9 +20,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main():
+    zynq = len(sys.argv) > 1 and sys.argv[1].lower().startswith("z")
+    pre, csvname = ("zsweep_L", "zynq_lane_sweep.csv") if zynq else ("sweep_L", "lane_sweep.csv")
     rows = []
     for n in (1, 2, 4, 8):
-        d = os.path.join(ROOT, "results", f"sweep_L{n}")
+        d = os.path.join(ROOT, "results", f"{pre}{n}")
         if not os.path.exists(os.path.join(d, "util.rpt")):
             print(f"(no reports for LANES={n})")
             continue
@@ -39,8 +42,8 @@ def main():
         row["power_dynamic_W"] = p.get("Dynamic")
         rows.append(row)
     if not rows:
-        sys.exit("run vivado/lane_sweep.tcl first")
-    out = os.path.join(ROOT, "results", "lane_sweep.csv")
+        sys.exit("run vivado/zynq_lane_sweep.tcl (or lane_sweep.tcl) first")
+    out = os.path.join(ROOT, "results", csvname)
     with open(out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()

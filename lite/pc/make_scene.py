@@ -11,7 +11,7 @@
            python pc/make_scene.py random [--count 500 --size 20 --seed 1]
            python pc/make_scene.py grid      (fill-rule test: covers screen exactly once)
            python pc/make_scene.py overlap   (depth-test check)
-           python pc/make_scene.py obj models/teapot.obj [--angle 30 --tilt 15]
+           python pc/make_scene.py obj models/teapot.obj [--angle 30 --tilt 15 --zoom 1.5]
                                      (Blender model; see docs/methodology.html, stage S2b)
 
  Writes  : scenes/<name>.bin   raw bytes, sent as-is to the board
@@ -217,7 +217,7 @@ def load_obj(path):
     return verts, faces
 
 
-def scene_obj(path, a, tilt):
+def scene_obj(path, a, tilt, zoom=1.0):
     """Centers the model, scales it to fit radius 1, then the SAME rotate /
     light / project path as the built-in scenes. OBJ faces are counter-clockwise
     seen from outside, so the FPGA culls the back faces."""
@@ -226,6 +226,7 @@ def scene_obj(path, a, tilt):
     hi = [max(v[k] for v in verts) for k in range(3)]
     c = [(lo[k] + hi[k]) / 2 for k in range(3)]
     r = max(math.sqrt(sum((v[k] - c[k]) ** 2 for k in range(3))) for v in verts) or 1.0
+    r = r / zoom                                   # --zoom 1.5 = 1.5x bigger on screen
     # Blender's default OBJ export is "-Z forward, Y up", so the model's front
     # faces +Z. Our camera looks along +Z, so turn 180 deg: angle 0 = Blender front view.
     ax, ay = math.radians(tilt), math.radians(a + 180)
@@ -258,6 +259,7 @@ def main():
     ap.add_argument("scene", choices=["cube", "sphere", "random", "grid", "overlap", "obj"])
     ap.add_argument("file", nargs="?", help="for scene obj: path to the .obj file")
     ap.add_argument("--tilt", type=float, default=15, help="obj: rotation about x in degrees")
+    ap.add_argument("--zoom", type=float, default=1.0, help="obj: scale on screen (1.0 = fits radius 1)")
     ap.add_argument("--name", help="output name (default: scene name)")
     ap.add_argument("--angle", type=float, default=30)
     ap.add_argument("--rings", type=int, default=12)
@@ -275,12 +277,12 @@ def main():
     else:
         if not a.file:
             sys.exit("usage: make_scene.py obj models/name.obj [--angle 30 --tilt 15] [--name out]")
-        data = scene_obj(a.file, a.angle, a.tilt)
+        data = scene_obj(a.file, a.angle, a.tilt, a.zoom)
         a.name = a.name or os.path.splitext(os.path.basename(a.file))[0]
 
     ntri = sum(1 for op, _ in P.split_commands(data) if op == P.LOAD_TRI)
-    if ntri > 1024:
-        sys.exit(f"{ntri} triangles > 1024 (the GPU's triangle memory). "
+    if ntri > P.MAX_TRIS:
+        sys.exit(f"{ntri} triangles > {P.MAX_TRIS} (the GPU's triangle memory). "
                  "In Blender: add a Decimate modifier and lower the ratio, then export again.")
     save(a.name or a.scene, data)
 

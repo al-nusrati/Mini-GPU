@@ -80,7 +80,7 @@ module tb_top;
             case (op)
                 1, 5: wait_replies(1);
                 3:    wait_replies(17);
-                4:    wait_replies(160 * 120 * 2);
+                4:    wait_replies(320 * 240 * 2);
                 default: ;
             endcase
             i += need;

@@ -49,7 +49,8 @@ const int CYCLES_CULLED = 5;     // FETCH LATCH SETUP1 SETUP2 NEXT
 const int CYCLES_DRAWN  = 6;     // + SETUP3, plus one per box pixel
 const int CYCLES_FIXED  = 3;     // start + DONE + reply cycle (measured in sim)
 
-int W = 160, H = 120;
+int W = 320, H = 240;
+const size_t MAX_TRIS = 2048;
 
 /* ---------------------------------------------------------------------------
  *  Helpers
@@ -196,7 +197,7 @@ int main(int argc, char** argv)
             t.z0 = rd32(p + 12);  t.dzdx = rd32(p + 16);  t.dzdy = rd32(p + 20);
             t.color = (uint16_t)rd16(p + 24);
             if (!checkRange(t)) { fprintf(stderr, "triangle %zu out of -2048..2047\n", tris.size()); return 1; }
-            if (tris.size() < 1024) tris.push_back(t);
+            if (tris.size() < MAX_TRIS) tris.push_back(t);
         } else if (op == 0x03) {                                // DRAW
             k = Counters();
             drawAll(tris, depth.data(), color.data(), k);

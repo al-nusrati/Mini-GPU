@@ -89,7 +89,7 @@ module tb_axil;
             op   = scene[4 + i];
             need = (op == 1) ? 3 : (op == 2) ? 27 : 1;
             for (int k = 0; k < need; k++) gpu_put(scene[4 + i + k]);
-            nrep = (op == 0) ? 4 : (op == 1 || op == 5) ? 1 : (op == 3) ? 17 : (op == 4) ? 160 * 120 * 2 : 0;
+            nrep = (op == 0) ? 4 : (op == 1 || op == 5) ? 1 : (op == 3) ? 17 : (op == 4) ? 320 * 240 * 2 : 0;
             for (int k = 0; k < nrep; k++) begin
                 gpu_get(b);
                 $fwrite(fd, "%02x\n", b);

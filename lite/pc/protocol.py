@@ -12,7 +12,8 @@
 import struct
 import zlib
 
-W, H = 160, 120
+W, H = 320, 240
+MAX_TRIS = 2048                 # triangle memory of the GPU (v3)
 
 PING, CLEAR, LOAD_TRI, DRAW, READ, RESET_TRIS = 0x00, 0x01, 0x02, 0x03, 0x04, 0x05
 PAYLOAD = {PING: 0, CLEAR: 2, LOAD_TRI: 26, DRAW: 0, READ: 0, RESET_TRIS: 0}

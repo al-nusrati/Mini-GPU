@@ -27,7 +27,7 @@ module basys3_top #(
     uart_rx #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_rx (
         .clk(clk), .rst_n(rst_n), .rx(RsRx), .valid(rx_valid), .data(rx_data));
 
-    gpu_core #(.W(160), .H(120), .MAX_TRIS(1024)) u_gpu (
+    gpu_core #(.W(320), .H(240), .MAX_TRIS(2048)) u_gpu (
         .clk(clk), .rst_n(rst_n),
         .in_valid(rx_valid), .in_data(rx_data), .in_ready(in_ready),
         .out_valid(out_valid), .out_data(out_data), .out_ready(out_ready),

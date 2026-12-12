@@ -15,8 +15,8 @@
 //  Readback: (rb_bank, rb_addr) -> rb_data one cycle later (color only).
 // ============================================================================
 module depth_unit #(
-    parameter int W     = 160,
-    parameter int H     = 120,
+    parameter int W     = 320,
+    parameter int H     = 240,
     parameter int LANES = 1
 ) (
     input  logic                         clk,

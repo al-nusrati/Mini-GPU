@@ -45,7 +45,7 @@ def main():
     else:                                                 # board output: raw bytes
         replies = open(a.replies, "rb").read()
     if a.skip:
-        print(f"skipped leading bytes: {replies[:a.skip].hex()}  (PING reply: 475055 = 'GPU', then 0x2N = version 2, N lanes)")
+        print(f"skipped leading bytes: {replies[:a.skip].hex()}  (PING reply: 475055 = 'GPU', then 0x3N = version 3 (320x240), N lanes)")
         replies = replies[a.skip:]
 
     r = P.parse_replies(scene, replies, golden["width"], golden["height"])

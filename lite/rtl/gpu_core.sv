@@ -19,13 +19,13 @@
 //
 //  >>> LANES: the number of pixels drawn per clock (1, 2, 4 or 8). <<<
 //  Change ONLY the default below; basys3_top and the testbenches use it.
-//  PING's 4th byte = {version 2, LANES}, e.g. 0x24 for 4 lanes.
+//  PING's 4th byte = {version 3, LANES}, e.g. 0x34 for 4 lanes (v3 = 320x240).
 // ============================================================================
 module gpu_core #(
-    parameter int W        = 160,
-    parameter int H        = 120,
-    parameter int MAX_TRIS = 1024,
-    parameter int LANES    = 1             // <<< 1, 2, 4 or 8
+    parameter int W        = 320,
+    parameter int H        = 240,
+    parameter int MAX_TRIS = 2048,
+    parameter int LANES    = 4             // <<< 1, 2, 4 or 8
 ) (
     input  logic        clk,
     input  logic        rst_n,
@@ -45,7 +45,7 @@ module gpu_core #(
     localparam int BW      = W / LANES;           // bank row width
     localparam int BAW     = $clog2(W * H / LANES);
     localparam int RBW     = (LANES > 1) ? LG : 1;
-    localparam logic [7:0] PING_ID = {4'd2, 4'(LANES)};
+    localparam logic [7:0] PING_ID = {4'd3, 4'(LANES)};   // v3 = 320x240, 2048 tris
 
     typedef enum logic [3:0] {S_IDLE, S_GET, S_CLEAR, S_DRAW, S_DRAIN, S_SEND,
                               S_RD_ADDR, S_RD_LO, S_RD_HI} state_t;

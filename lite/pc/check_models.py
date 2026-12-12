@@ -3,11 +3,11 @@
 ==============================================================================
  File    : pc/check_models.py      (Member 2's tool: no FPGA needed)
  Purpose : Checks every Blender export in models/ and shows how it will look
-           on the 160x120 GPU, using the bit-exact golden model.
+           on the 320x240 GPU, using the bit-exact golden model.
  Usage   : python pc/check_models.py                 (all models/*.obj)
            python pc/check_models.py models/teapot.obj --angles 0 45 90
  For each model and angle:
-   - loads the .obj (+ .mtl colors), checks the triangle budget (<= 1024)
+   - loads the .obj (+ .mtl colors), checks the triangle budget (<= 2048)
    - builds the scene, runs golden, writes a preview PNG
  Writes  : results/preview_<model>_a<angle>.png
            results/models_report.csv  (triangles, culled, pixels, cycles, CPU ms)
@@ -28,7 +28,7 @@ import protocol as P     # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOLDEN = os.path.join(ROOT, "golden", "golden.exe" if os.name == "nt" else "golden")
-LIMIT = 1024
+LIMIT = P.MAX_TRIS if hasattr(P, "MAX_TRIS") else 2048
 
 
 def check_one(path, angle, tilt):
