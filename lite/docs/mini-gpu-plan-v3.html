@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini GPU — Project Plan v3 (ALINX AX7020)</title>
+<style>
+:root{--bg:#0e1117;--card:#161b24;--card2:#1c2230;--line:#2a3242;--text:#e6e9ef;--muted:#9aa4b5;--blue:#6aa9ff;--green:#5fd39a;--orange:#f2a65a;--red:#ff6b6b;--purple:#b48cff;--yellow:#f5d76e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+a{color:var(--blue)}
+.wrap{max-width:1060px;margin:0 auto;padding:28px 22px 80px}
+header{padding:30px 0 14px;border-bottom:1px solid var(--line)}
+header h1{font-size:34px;line-height:1.2;margin:0 0 6px}
+header .sub{color:var(--muted);margin:2px 0}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--muted);margin:8px 6px 0 0}
+.tag.g{color:var(--green);border-color:#2f6b4d}
+nav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:20px 0 26px}
+nav ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:36px}
+h2{font-size:25px;margin:44px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
+h2 .n{color:var(--blue);margin-right:8px}
+h3{font-size:19px;margin:24px 0 8px;color:#cfd6e3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+.analogy{border-left:4px solid var(--yellow);background:#1d1b12}
+.analogy::before{content:"Analogy";display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--yellow);font-weight:700;margin-bottom:4px}
+.key{border-left:4px solid var(--green)}
+.key::before{content:"In one line";display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:4px}
+.warn{border-left:4px solid var(--orange)}
+.warn::before{content:"Watch out";display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-bottom:4px}
+code{font-family:Consolas,"Cascadia Code",Menlo,monospace;font-size:.9em;background:#0b0e14;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+pre{background:#0b0e14;border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow:auto;font:13.5px/1.5 Consolas,Menlo,monospace}
+pre code{background:none;border:0;padding:0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--card2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--green);font-weight:700}.todo{color:var(--orange);font-weight:700}.no{color:var(--red);font-weight:700}.wip{color:var(--blue);font-weight:700}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:16px 0;text-align:center}
+.fig svg{max-width:100%;height:auto}.fig img{max-width:100%;border-radius:8px;image-rendering:pixelated}
+.cap{color:var(--muted);font-size:13.5px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr} nav ol{columns:1}}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:8px 0}
+.chain span{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 9px}
+.chain i{color:var(--muted);font-style:normal}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps>li{counter-increment:s;position:relative;padding-left:42px;margin:12px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--card2);border:1px solid var(--blue);color:var(--blue);font-weight:700;text-align:center;line-height:27px;font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:8px 0}
+details summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:6px}
+footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Mini GPU — Project Plan (v3)</h1>
+  <p class="sub"><b>A Parallel Hardware Triangle Rasterizer on the ALINX AX7020 (Zynq-7020)</b></p>
+  <p class="sub">EC-301 Computer Graphics CEP · NUST CEME · 2-person team · updated 12 Dec 2026</p>
+  <span class="tag g">ALINX AX7020 only (viva + demo)</span><span class="tag">320 × 240</span><span class="tag">2048 triangles</span><span class="tag">N = 1, 2, 4, 8 pixel lanes</span><span class="tag">100 MHz</span><span class="tag">ARM host + FPGA GPU on one chip</span><span class="tag">HDMI output (planned)</span>
+</header>
+
+<nav>
+  <b>Contents</b>
+  <ol>
+    <li><a href="#what">What we are building</a></li>
+    <li><a href="#changed">What changed and why</a></li>
+    <li><a href="#arch">Architecture on the AX7020</a></li>
+    <li><a href="#flow">Flow: model → monitor</a></li>
+    <li><a href="#status">Status: done vs left</a></li>
+    <li><a href="#plan">Remaining plan, step by step</a></li>
+    <li><a href="#exp">Experiments for the paper</a></li>
+    <li><a href="#results">Results so far</a></li>
+    <li><a href="#models">The two models</a></li>
+    <li><a href="#demo">Viva demo script</a></li>
+    <li><a href="#qa">Viva Q&amp;A: the "why" questions</a></li>
+    <li><a href="#risk">Risks and fallbacks</a></li>
+    <li><a href="#future">Future work (not now)</a></li>
+    <li><a href="#map">File map</a></li>
+  </ol>
+</nav>
+
+<!-- 1 -->
+<h2 id="what"><span class="n">1</span>What we are building</h2>
+<div class="card analogy">The Zynq-7020 is one building with two departments. The <b>PS</b> (office) has an ARM CPU that runs C code: the manager. The <b>PL</b> (factory floor) is FPGA fabric where we built our own GPU hardware. The <b>AXI bus</b> is the corridor between them. The manager hands the factory a list of flat, coloured triangles; the factory fills them in, <b>N pixels at a time</b>, keeps the nearest surface with a Z-buffer, and the finished picture goes out through the <b>HDMI</b> port to a monitor.</div>
+<div class="card key">A custom GPU rasterizer, written in SystemVerilog, running on the Zynq's FPGA fabric next to its ARM CPU. We measure how speed and chip area change as the number of parallel pixel lanes goes from 1 to 8, and compare against the same picture drawn in software on the ARM. Every picture is checked bit-for-bit against a C++ "golden" model.</div>
+
+<!-- 2 -->
+<h2 id="changed"><span class="n">2</span>What changed and why</h2>
+<table>
+<tr><th>Decision</th><th>Before</th><th>Now</th><th>Why</th></tr>
+<tr><td>Board</td><td>Basys3 + ALINX, compared</td><td><b>ALINX AX7020 only</b></td><td>Time is short, and the viva/demo uses one board. The ALINX has an ARM CPU, more memory and an HDMI port, so the whole system lives on one chip. Basys3 results already collected stay in the paper as earlier data.</td></tr>
+<tr><td>Resolution</td><td>160 × 120</td><td><b>320 × 240</b> (4× pixels)</td><td>160 × 120 was forced by the Basys3 (50 block RAMs, slow UART readback). The Zynq-7020 has 140 block RAMs, so 320 × 240 fits. A monitor cannot add detail: the picture is only as sharp as the GPU's frame buffer.</td></tr>
+<tr><td>Triangle memory</td><td>1024</td><td><b>2048</b></td><td>Rounder models (teapot is now 2000 triangles instead of 1000). Costs a few block RAMs.</td></tr>
+<tr><td>Models</td><td>3 from Blender + bunny + LODs</td><td><b>2: teapot + room</b> (+ teapot LODs)</td><td>Fewer models, less time. Both are generated and checked by script, so they are guaranteed to load and render correctly.</td></tr>
+<tr><td>Where vertex math runs</td><td>Plan was an FPGA vertex unit</td><td><b>Host software</b> (PC script now, ARM later)</td><td>Rotate/project/light is a small part of the work and is easy in software; the parallel per-pixel part is where hardware wins. Vertex unit = future work.</td></tr>
+<tr><td>Output</td><td>UART readback to PC</td><td><b>HDMI to monitor</b> + AXI readback for checking</td><td>A live picture for the demo; readback still proves correctness (CRC vs golden).</td></tr>
+<tr><td>Primitive</td><td>(voxels / splats considered)</td><td><b>Triangles</b></td><td>Standard in every real GPU, matches the course (lectures 1–5, 10), and the math is clean to defend.</td></tr>
+<tr><td>N = 8 timing</td><td>Failed by 0.4 ns on Basys3</td><td><b>Fixed</b> (1 pipeline register)</td><td>The slow path was only a statistics counter; one register split it. Cycle count unchanged, all tests pass.</td></tr>
+</table>
+
+<!-- 3 -->
+<h2 id="arch"><span class="n">3</span>Architecture on the AX7020</h2>
+<div class="fig">
+<svg viewBox="0 0 940 430" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="13">
+  <defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#9aa4b5"/></marker></defs>
+  <rect x="10" y="10" width="920" height="350" rx="16" fill="none" stroke="#3a4458" stroke-dasharray="6 5"/>
+  <text x="26" y="32" fill="#9aa4b5">Zynq-7020 chip (XC7Z020) on the ALINX AX7020 board</text>
+  <!-- PS -->
+  <rect x="30" y="50" width="260" height="290" rx="12" fill="#1b2433" stroke="#6aa9ff"/>
+  <text x="160" y="76" fill="#6aa9ff" text-anchor="middle" font-weight="700" font-size="15">PS: ARM Cortex-A9</text>
+  <g fill="#e6e9ef"><text x="48" y="104">main.c (bare-metal, Vitis)</text><text x="48" y="128">• scene bytes from scene_X.h</text><text x="48" y="150">• send: RESET, CLEAR, LOAD_TRI…</text><text x="48" y="172">• DRAW, wait, read counters</text><text x="48" y="194">• READ → frame[] → CRC32</text><text x="48" y="216">• same scene in ARM software</text><text x="48" y="238">  (time + CRC, for comparison)</text></g>
+  <rect x="48" y="258" width="224" height="34" rx="8" fill="#141a24" stroke="#2a3242"/><text x="160" y="280" fill="#9aa4b5" text-anchor="middle">DDR3 1 GB: program, scene, frame[]</text>
+  <text x="160" y="320" fill="#9aa4b5" text-anchor="middle">also gives the PL its 100 MHz clock</text>
+  <!-- AXI -->
+  <line x1="290" y1="180" x2="348" y2="180" stroke="#b48cff" stroke-width="3" marker-end="url(#ar)"/>
+  <line x1="348" y1="200" x2="292" y2="200" stroke="#b48cff" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="319" y="170" fill="#b48cff" text-anchor="middle" font-weight="700">AXI-Lite</text>
+  <!-- PL -->
+  <rect x="350" y="50" width="560" height="290" rx="12" fill="#121a17" stroke="#5fd39a"/>
+  <text x="630" y="76" fill="#5fd39a" text-anchor="middle" font-weight="700" font-size="15">PL: our GPU (SystemVerilog)</text>
+  <rect x="368" y="92" width="140" height="70" rx="8" fill="#22202e" stroke="#b48cff"/><text x="438" y="120" fill="#b48cff" text-anchor="middle" font-weight="700">gpu_axil.v</text><text x="438" y="140" fill="#9aa4b5" text-anchor="middle" font-size="12">TX/STATUS/RX/ID regs</text>
+  <rect x="528" y="92" width="160" height="70" rx="8" fill="#1c2230" stroke="#6aa9ff"/><text x="608" y="116" fill="#6aa9ff" text-anchor="middle" font-weight="700">gpu_core.sv</text><text x="608" y="136" fill="#9aa4b5" text-anchor="middle" font-size="12">commands, 2048-tri RAM</text>
+  <rect x="528" y="182" width="160" height="80" rx="8" fill="#152a22" stroke="#5fd39a"/><text x="608" y="206" fill="#5fd39a" text-anchor="middle" font-weight="700">rasterizer.sv</text><text x="608" y="226" fill="#9aa4b5" text-anchor="middle" font-size="12">setup + N lanes</text><text x="608" y="244" fill="#9aa4b5" text-anchor="middle" font-size="12">edge functions</text>
+  <rect x="710" y="182" width="180" height="80" rx="8" fill="#2b2216" stroke="#f2a65a"/><text x="800" y="206" fill="#f2a65a" text-anchor="middle" font-weight="700">depth_unit.sv</text><text x="800" y="226" fill="#9aa4b5" text-anchor="middle" font-size="12">N banks: Z-buffer +</text><text x="800" y="244" fill="#9aa4b5" text-anchor="middle" font-size="12">320×240 colour buffer</text>
+  <rect x="710" y="282" width="180" height="46" rx="8" fill="#1c2230" stroke="#f5d76e" stroke-dasharray="5 3"/><text x="800" y="304" fill="#f5d76e" text-anchor="middle" font-weight="700">hdmi_out (to build)</text><text x="800" y="320" fill="#9aa4b5" text-anchor="middle" font-size="11">640×480 @ 60 Hz, ×2 scale</text>
+  <g stroke="#9aa4b5" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <line x1="508" y1="127" x2="526" y2="127"/><line x1="608" y1="162" x2="608" y2="180"/><line x1="688" y1="222" x2="708" y2="222"/><line x1="800" y1="262" x2="800" y2="280"/>
+  </g>
+  <!-- outside -->
+  <rect x="740" y="378" width="170" height="40" rx="8" fill="#1c2230" stroke="#f5d76e"/><text x="825" y="403" fill="#f5d76e" text-anchor="middle" font-weight="700">HDMI → monitor</text>
+  <line x1="825" y1="328" x2="825" y2="376" stroke="#f5d76e" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="30" y="378" width="260" height="40" rx="8" fill="#1c2230" stroke="#6aa9ff"/><text x="160" y="403" fill="#6aa9ff" text-anchor="middle">USB-UART → laptop terminal</text>
+  <line x1="160" y1="340" x2="160" y2="376" stroke="#6aa9ff" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="330" y="378" width="370" height="40" rx="8" fill="#1c2230" stroke="#b48cff"/><text x="515" y="403" fill="#b48cff" text-anchor="middle">USB-JTAG ← laptop (Vivado/Vitis loads .bit + .elf)</text>
+</svg>
+<div class="cap">Figure 1 — Everything runs on one chip: ARM software on the left, our GPU hardware on the right.</div>
+</div>
+
+<h3>Who does what</h3>
+<table>
+<tr><th>Work</th><th>Where</th><th>File</th></tr>
+<tr><td>Read .obj, centre/scale, rotate, project, light, depth plane, pack 26-byte triangles</td><td>PC script (once per scene)</td><td><code>pc/make_scene.py</code>, <code>pc/protocol.py</code></td></tr>
+<tr><td>Send commands, time the GPU, read the picture, CRC, ARM software baseline</td><td><b>PS (ARM)</b></td><td><code>zynq/main.c</code></td></tr>
+<tr><td>Triangle setup, N-lane edge tests, depth test, frame buffer</td><td><b>PL (our GPU)</b></td><td><code>rtl/rasterizer.sv</code>, <code>depth_unit.sv</code>, <code>gpu_core.sv</code></td></tr>
+<tr><td>Picture to monitor</td><td><b>PL</b></td><td><code>hdmi_out.sv</code> (to build)</td></tr>
+<tr><td>Answer key: same picture + predicted cycles</td><td>PC</td><td><code>golden/golden.cpp</code></td></tr>
+</table>
+
+<!-- 4 -->
+<h2 id="flow"><span class="n">4</span>Flow: from a model to the monitor</h2>
+<ol class="steps">
+<li><b>Model</b> — <code>models/teapot.obj</code> (2000 triangles) or <code>models/room.obj</code> (502), with colours in the <code>.mtl</code>.</li>
+<li><b>Scene</b> — <code>python pc\make_scene.py obj models\teapot.obj --angle 30 --tilt -15 --zoom 1.7</code> rotates, projects, lights and packs every triangle (27 bytes each). It writes <code>zynq/scene_teapot.h</code>, a C array of those bytes.</li>
+<li><b>Answer key</b> — <code>golden.exe scenes\teapot.bin results\teapot</code> draws the same picture in C++ and predicts the exact cycle count for N = 1, 2, 4, 8.</li>
+<li><b>Hardware</b> — Vivado Block Design: ZYNQ7 PS + <code>gpu_axil</code> (+ HDMI) → bitstream → <code>.xsa</code>. This is the only thing "burned"; the model is data.</li>
+<li><b>Software</b> — Vitis: <code>main.c</code> + <code>scene_teapot.h</code> → <code>app.elf</code>. Run: JTAG programs the PL, loads the ELF into DDR, the ARM starts.</li>
+<li><b>Upload</b> — the ARM writes each byte to AXI register TX (0x00) after checking STATUS (0x04). <code>LOAD_TRI</code> payloads land in the GPU's triangle RAM.</li>
+<li><b>Draw</b> — <code>DRAW</code>: per triangle FETCH → LATCH → SETUP1-3 → WALK (N pixels per clock) → depth test → write. Reply: cycles, tested, inside, written.</li>
+<li><b>Output</b> — HDMI shows the picture immediately. The ARM also sends <code>READ</code> (153,600 bytes), computes the CRC and draws the same scene in software for timing, then prints all numbers on the laptop's serial terminal.</li>
+<li><b>Check</b> — CRC on the board = CRC from the golden model, and cycles = predicted cycles → bit-exact and the timing model is right.</li>
+</ol>
+
+<!-- 5 -->
+<h2 id="status"><span class="n">5</span>Status: done vs left</h2>
+<table>
+<tr><th>Part</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Rasterizer RTL with N lanes + banked Z-buffer</td><td class="ok">Done</td><td>Same code builds N = 1, 2, 4, 8 (one parameter)</td></tr>
+<tr><td>Golden C++ model + cycle model</td><td class="ok">Done</td><td>Cycle error 0 on every test</td></tr>
+<tr><td>Simulation regression at 320 × 240</td><td class="ok">Done</td><td>5 scenes × 3 testbenches × 4 N = <b>60/60 PASS</b>; teapot, room and a full 2048-triangle scene PASS (core + AXI)</td></tr>
+<tr><td>Real hardware run (Basys3, 160 × 120)</td><td class="ok">Done</td><td>N = 1, 2, 4 PASS on all 5 scenes, cycles = model</td></tr>
+<tr><td>N = 8 timing fix</td><td class="ok">Done (sim)</td><td>Pipeline register on the counter path; 60/60 PASS</td></tr>
+<tr><td>Two models (teapot, room) + teapot LODs</td><td class="ok">Done</td><td>Load, render and pass simulation bit-exact</td></tr>
+<tr><td>AXI wrapper (<code>gpu_axil.v</code>) + ARM program (<code>main.c</code>)</td><td class="wip">Written, sim-tested</td><td>AXI testbench PASS; not yet on the board</td></tr>
+<tr><td>Zynq lane sweep (area/timing per N)</td><td class="todo">To run</td><td><code>vivado/zynq_lane_sweep.tcl</code> ready</td></tr>
+<tr><td>Vivado Block Design + Vitis app on AX7020</td><td class="todo">To do</td><td>Next big step</td></tr>
+<tr><td>HDMI output</td><td class="todo">To build</td><td>Needs the AX7020 HDMI pin list</td></tr>
+<tr><td>Paper + viva slides</td><td class="todo">To do</td><td>After board numbers</td></tr>
+</table>
+
+<!-- 6 -->
+<h2 id="plan"><span class="n">6</span>Remaining plan, step by step</h2>
+<ol class="steps">
+<li><b>Save the old version, apply v3.</b> <code>git tag basys3-160x120</code>, extract <code>mini-gpu-v3-320x240.zip</code>, rebuild golden (<code>golden\build.bat</code>). <i>~15 min</i></li>
+<li><b>Zynq lane sweep.</b> <code>vivado.bat -mode batch -source vivado\zynq_lane_sweep.tcl</code>, then <code>python pc\collect_sweep.py zynq</code>. Gives LUT/FF/BRAM/DSP/power/Fmax for N = 1, 2, 4, 8 on the XC7Z020. Pick the largest N that meets 100 MHz for the demo. <i>~40 min (unattended)</i></li>
+<li><b>Block Design (no HDMI yet).</b> ZYNQ7 PS (FCLK_CLK0 = 100 MHz, UART on), <code>gpu_axil</code> as an RTL module, AXI Interconnect, Processor System Reset. Generate bitstream, export <code>.xsa</code> with bitstream. <i>~2 h</i></li>
+<li><b>Vitis app.</b> Platform from the <code>.xsa</code>, app = <code>main.c</code> + <code>scene_teapot.h</code>. Run over JTAG; serial terminal shows cycles + CRC. Compare with golden. Repeat for room, cube, grid. <i>~2–3 h</i></li>
+<li><b>Board measurements.</b> For each scene and N: FPGA cycles, ARM software time, upload time, readback time. LOD sweep (100 → 2000 triangles). <code>pc/zynq_log.py</code> turns logs into tables. <i>~half a day</i></li>
+<li><b>HDMI.</b> Clocking Wizard (25 MHz pixel, 125 MHz serial), <code>hdmi_out.sv</code> (timing + ×2 scale + RGB444→888), display copy of the colour buffer, TMDS encoder IP, pins from the ALINX manual. Sim first, then board. <i>~1 day</i></li>
+<li><b>Paper + slides.</b> Figures from the explainer, tables from the sweeps, before/after images. <i>~1 day</i></li>
+<li><b>Viva rehearsal.</b> Run the demo script (section 10) end to end twice; practise the Q&amp;A (section 11).</li>
+</ol>
+<div class="card warn">If time runs out, HDMI is the one optional piece: the project is complete and defensible with the UART/AXI readback + CRC proof and the saved images. Do steps 1–5 first.</div>
+
+<!-- 7 -->
+<h2 id="exp"><span class="n">7</span>Experiments for the paper</h2>
+<table>
+<tr><th>#</th><th>Experiment</th><th>What we change</th><th>What we measure</th><th>Question it answers</th></tr>
+<tr><td>E1</td><td>Lane scaling</td><td>N = 1, 2, 4, 8</td><td>cycles, LUT, FF, BRAM, DSP, Fmax, power</td><td>How much speed does each extra lane buy, and at what area cost?</td></tr>
+<tr><td>E2</td><td>FPGA vs ARM</td><td>same scene, GPU vs ARM software</td><td>time per frame, speed-up</td><td>Is the custom hardware faster than the CPU sitting next to it?</td></tr>
+<tr><td>E3</td><td>Scene complexity</td><td>teapot 100 / 250 / 500 / 1000 / 2000 triangles</td><td>cycles vs triangles, culled %</td><td>When does setup cost (per triangle) dominate over fill cost (per pixel)?</td></tr>
+<tr><td>E4</td><td>I/O cost</td><td>upload, draw, readback separately</td><td>µs for each</td><td>Where does the time actually go in a full frame?</td></tr>
+<tr><td>E5</td><td>Two chips (earlier data)</td><td>Basys3 (160×120) vs Zynq</td><td>timing, area %</td><td>Does the same RTL behave the same on a bigger chip?</td></tr>
+</table>
+
+<!-- 8 -->
+<h2 id="results"><span class="n">8</span>Results so far</h2>
+<h3>Simulation at 320 × 240 (bit-exact, cycle error 0)</h3>
+<table>
+<tr><th>Scene</th><th class="num">N = 1</th><th class="num">N = 2</th><th class="num">N = 4</th><th class="num">N = 8</th><th class="num">Speed-up N=8</th><th class="num">Draw time N=8 @100 MHz</th></tr>
+<tr><td>teapot (2000 tris)</td><td class="num">90,504</td><td class="num">54,157</td><td class="num">35,974</td><td class="num">26,704</td><td class="num">3.4×</td><td class="num">0.27 ms</td></tr>
+<tr><td>room (502 tris)</td><td class="num">90,656</td><td class="num">49,254</td><td class="num">28,901</td><td class="num">18,809</td><td class="num">4.8×</td><td class="num">0.19 ms</td></tr>
+</table>
+<p>The room gains more from lanes because its triangles are large (floor, walls); the teapot's 2000 small triangles spend more of their time in the fixed 6-cycle setup.</p>
+
+<h3>Basys3 hardware (160 × 120, earlier version, all PASS)</h3>
+<table>
+<tr><th>Scene</th><th class="num">N = 1</th><th class="num">N = 2</th><th class="num">N = 4</th><th class="num">Speed-up N=4</th></tr>
+<tr><td>cube</td><td class="num">14,959</td><td class="num">7,614</td><td class="num">3,978</td><td class="num">3.8×</td></tr>
+<tr><td>sphere</td><td class="num">19,027</td><td class="num">11,739</td><td class="num">8,146</td><td class="num">2.3×</td></tr>
+<tr><td>random</td><td class="num">59,501</td><td class="num">33,920</td><td class="num">20,934</td><td class="num">2.8×</td></tr>
+<tr><td>grid</td><td class="num">42,329</td><td class="num">22,329</td><td class="num">12,329</td><td class="num">3.4×</td></tr>
+<tr><td>overlap</td><td class="num">30,789</td><td class="num">15,524</td><td class="num">7,894</td><td class="num">3.9×</td></tr>
+</table>
+<h3>Basys3 area per N (Vivado, before the N = 8 fix)</h3>
+<table>
+<tr><th>N</th><th class="num">WNS (ns)</th><th class="num">Fmax (MHz)</th><th class="num">LUT</th><th class="num">FF</th><th class="num">BRAM</th><th class="num">DSP</th><th class="num">Power (W)</th></tr>
+<tr><td>1</td><td class="num">0.282</td><td class="num">102.9</td><td class="num">1,795</td><td class="num">1,618</td><td class="num">38</td><td class="num">19</td><td class="num">0.193</td></tr>
+<tr><td>2</td><td class="num">0.285</td><td class="num">102.9</td><td class="num">2,202</td><td class="num">1,648</td><td class="num">38</td><td class="num">19</td><td class="num">0.195</td></tr>
+<tr><td>4</td><td class="num">0.055</td><td class="num">100.6</td><td class="num">2,647</td><td class="num">1,712</td><td class="num">38</td><td class="num">19</td><td class="num">0.195</td></tr>
+<tr><td>8</td><td class="num">−0.396</td><td class="num">96.2</td><td class="num">3,674</td><td class="num">1,843</td><td class="num">38</td><td class="num">19</td><td class="num">0.194</td></tr>
+</table>
+<p>Going from 1 to 8 lanes roughly doubles the logic (LUTs) while block RAM and DSP stay the same. The Zynq numbers at 320 × 240 come from step 2 of the plan.</p>
+
+<!-- 9 -->
+<h2 id="models"><span class="n">9</span>The two models</h2>
+<div class="two">
+<div class="fig"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAIAAAC6s0uzAAAg0klEQVR4nO3d7XniyJqA4Zq9TgJKgRTYELwheEPoE0JPCNMhzIRwOoR1CqRACqSwPwSmQCqhT14J7vvPeDAIQbu7/FBS6Y9qt0sAwHP9V/QOAMA7MgADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAEMAADQAADMAAE+Ff0DgBjfPz4v0H3P6XToPsf/vnfgXsEDKOAASDAH9VuF70PQNHHz7p0q9m3fDod+97zeLi75fj1a/b9gXejgAEggAKGlVqufXM6GKIoYAAI4ChoWJ39518ppdOpPm65x9HLp2FHON88tNG13Y7Hr+v/VLt6E6OfHd6ZAgaAAAoYVup0+EopVfuPwrdP2ZfXBq2q7qM6ro86Hq7tW1WlmeZGW9c3VO3fBPpTwAAQwFHQsEK7uyrdffxovV/pGOZy0aa79r19VNc+lR6VkjlgGEMBA0AABQyrdf272V20/Z0mHC9dpoBhDAUMAAEcBQ0bsEy5Tqd9YTwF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" alt="Teapot rendered by the golden model at 320x240"><div class="cap"><b>teapot.obj</b> — Utah teapot, 2000 triangles. View: <code>--angle 30 --tilt -15 --zoom 1.7</code></div></div>
+<div class="fig"><img src="data:image/png;base64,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" alt="Room rendered by the golden model at 320x240"><div class="cap"><b>room.obj</b> — floor, 2 walls, window, rug, table, chair, bookshelf, lamp; 502 triangles, 16 colours. View: <code>--angle -30 --tilt -25 --zoom 1.4</code></div></div>
+</div>
+<p>These are the exact pixels the GPU must produce (golden model at 320 × 240, shown ×2). The teapot tests many small triangles and curved shading; the room tests the Z-buffer (furniture in front of walls, chair legs behind the table) and large fills. Teapot LODs (100, 250, 500, 1000, 2000 triangles) are for experiment E3.</p>
+
+<!-- 10 -->
+<h2 id="demo"><span class="n">10</span>Viva demo script (ALINX only)</h2>
+<div class="card">
+<b>Bring:</b> ALINX AX7020 + power, 2 USB cables (JTAG, UART), HDMI cable + monitor (if HDMI is done), laptop with Vivado/Vitis, the project folder, these HTML pages.
+</div>
+<ol class="steps">
+<li><b>30 s pitch</b>: "Our own GPU rasterizer in SystemVerilog on the Zynq's FPGA, fed by its ARM CPU. One parameter sets how many pixels it draws per clock."</li>
+<li><b>Show the code</b>: <code>parameter int LANES = 4</code> in <code>gpu_core.sv</code>; the edge-function lines in <code>rasterizer.sv</code>.</li>
+<li><b>Run</b> from Vitis: board programs, terminal prints <i>GPU found, version 3, N lanes</i>.</li>
+<li><b>Teapot</b> appears on the monitor; terminal shows cycles, CRC = golden CRC, ARM time vs GPU time.</li>
+<li><b>Room</b>: point out that the chair and table hide parts of the floor correctly (Z-buffer).</li>
+<li><b>Results slide</b>: lane-scaling table + area table; one sentence on what limits the speed-up.</li>
+</ol>
+<div class="card warn">Have a backup: the saved PNGs, a short screen recording of a successful run, and the simulation PASS log, in case the board or cable misbehaves on the day.</div>
+
+<!-- 11 -->
+<h2 id="qa"><span class="n">11</span>Viva Q&amp;A: the "why" questions</h2>
+<details><summary>Why build a GPU on an FPGA instead of using CUDA/OpenCL?</summary>CUDA/OpenCL <i>use</i> a GPU someone else designed. This project <i>designs</i> the hardware: the datapath, memory banking and timing. That is computer architecture, and it lets us measure area-vs-speed trade-offs that software cannot show.</details>
+<details><summary>Why triangles?</summary>Every real GPU draws triangles: any surface can be approximated by them, three points always lie in one plane (so depth is a simple plane equation), and the inside test is three sign checks. It also matches the course (lectures 1–5, 10).</details>
+<details><summary>Why edge functions and not scan-line fill (lecture 5)?</summary>Scan-line fill works row by row and depends on the previous step: sequential. An edge function gives an independent inside/outside answer for every pixel, so 8 copies of the same small circuit can test 8 pixels in the same clock. That independence is what makes it parallel.</details>
+<details><summary>Where is the "parallel processing"?</summary>In the WALK state: N lanes each compute <code>E + i·A</code> and <code>z + i·dz/dx</code> for their own pixel in the same clock, and N memory banks (bank = x mod N) let all N write at once with no conflicts.</details>
+<details><summary>Why doesn't 8 lanes give 8× speed?</summary>Two reasons: each triangle has a fixed setup cost (6 cycles) that lanes don't shrink, and at the ends of each row some lanes fall outside the triangle's box and sit idle. Big triangles get close to N×; small ones (teapot) less. Our cycle model predicts this exactly.</details>
+<details><summary>Why is the vertex work (rotate/project/light) not on the FPGA?</summary>It is a small share of the work per frame and is simple in software; the per-pixel work is where parallel hardware pays off. Given the time, we put the hardware effort there. A hardware vertex unit is listed as future work.</details>
+<details><summary>Why 320 × 240 and not 640 × 480 or 1080p?</summary>The frame buffer and Z-buffer live in on-chip block RAM for single-cycle access by N lanes. 320 × 240 × (12-bit colour + 16-bit depth) fits in the Zynq-7020's 140 block RAMs; 640 × 480 would need about 4× that and would have to move to DDR, which needs a memory controller and caching. HDMI scales the image ×2 to 640 × 480.</details>
+<details><summary>Why RGB444 (only 4096 colours)?</summary>12 bits per pixel keeps the frame buffer small enough for block RAM. It costs some colour banding; the GPU logic would be the same with 24-bit colour, only the memory grows.</details>
+<details><summary>Why flat shading?</summary>One colour per triangle, computed on the host, keeps the hardware to depth only. Gouraud shading would add three more interpolated values per pixel; it is future work and fits the same edge-function stepping.</details>
+<details><summary>How do you know the hardware is correct?</summary>A separate C++ golden model draws the same scene with the same integer math. The FPGA image must match it bit for bit (CRC), and the measured cycle count must match the predicted count. 60/60 simulation tests and all Basys3 board runs match with cycle error 0.</details>
+<details><summary>What is the top-left rule and why does it matter?</summary>When two triangles share an edge, a pixel exactly on it would be drawn twice or not at all. The rule gives it only to the triangle for which that edge is a top or left edge. The grid test covers the whole screen with shared edges and gets exactly 320 × 240 = 76,800 pixels inside.</details>
+<details><summary>What is the bottleneck of the whole system?</summary>Moving data, not drawing. Drawing a teapot takes ~0.3 ms; moving 54 KB of triangles in and 150 KB of picture out one register write at a time is expected to take longer (experiment E4 measures it). HDMI removes the picture readback from the critical path; DMA would speed up the upload (future work).</details>
+
+<!-- 12 -->
+<h2 id="risk"><span class="n">12</span>Risks and fallbacks</h2>
+<table>
+<tr><th>Risk</th><th>Fallback</th></tr>
+<tr><td>N = 8 does not meet 100 MHz on the Zynq</td><td>Demo with N = 4; report N = 8 Fmax in the paper (it is still a result).</td></tr>
+<tr><td>HDMI not ready in time</td><td>Show the picture from the AXI readback (saved PNG) + CRC match; HDMI goes to future work.</td></tr>
+<tr><td>Block Design / Vitis issues (addresses, clocks)</td><td>Follow the step-by-step GUI guide; the AXI wrapper is already simulation-tested, so problems are in wiring, not logic.</td></tr>
+<tr><td>Board or cable fails on viva day</td><td>Screen recording of a successful run + simulation logs + images.</td></tr>
+<tr><td>Upload too slow with register writes</td><td>Acceptable for the demo (milliseconds); report it in E4 as a finding.</td></tr>
+</table>
+
+<!-- 13 -->
+<h2 id="future"><span class="n">13</span>Future work (not now)</h2>
+<ul>
+<li>Vertex unit in hardware (rotate/project on DSP slices) so the ARM only sends the model once and animates it.</li>
+<li>Gouraud (smooth) shading and anti-aliasing.</li>
+<li>Frame buffer in DDR for 640 × 480 and above, with double buffering.</li>
+<li>DMA upload instead of byte-by-byte register writes.</li>
+<li>Loading .obj files from the SD card on the ARM.</li>
+</ul>
+
+<!-- 14 -->
+<h2 id="map"><span class="n">14</span>File map</h2>
+<h3>Making a frame</h3>
+<div class="chain"><span><b>models/teapot.obj</b> (+ .mtl)</span><i>→</i><span><b>pc/make_scene.py</b><br><small>rotate, project, light, pack</small></span><i>→</i><span><b>zynq/scene_teapot.h</b><br><small>C array of commands</small></span><i>→</i><span><b>zynq/main.c</b> (ARM)<br><small>AXI byte writes</small></span><i>→</i><span><b>zynq/gpu_axil.v</b></span><i>→</i><span><b>rtl/gpu_core.sv</b></span><i>→</i><span><b>rtl/rasterizer.sv</b><br><small>N lanes</small></span><i>→</i><span><b>rtl/depth_unit.sv</b><br><small>Z-buffer, colour</small></span><i>→</i><span><b>hdmi_out.sv</b> → monitor</span></div>
+<h3>Checking it</h3>
+<div class="chain"><span><b>scenes/teapot.bin</b></span><i>→</i><span><b>golden/golden.cpp</b><br><small>answer key + cycles</small></span><i>→</i><span><b>UART log</b> from main.c</span><i>→</i><span><b>pc/zynq_log.py</b></span><i>→</i><span>PASS + tables</span></div>
+<h3>Simulation and area</h3>
+<div class="chain"><span><b>scenes/*.hex</b></span><i>→</i><span><b>sim/tb_gpu · tb_axil · tb_top</b></span><i>→</i><span><b>pc/compare.py</b></span></div>
+<div class="chain"><span><b>rtl/*.sv</b></span><i>→</i><span><b>vivado/zynq_lane_sweep.tcl</b></span><i>→</i><span><b>pc/collect_sweep.py zynq</b></span><i>→</i><span><b>results/zynq_lane_sweep.csv</b></span></div>
+<h3>Models</h3>
+<div class="chain"><span><b>tools/make_teapot.py</b> · <b>tools/make_room.py</b></span><i>→</i><span><b>models/*.obj</b></span><i>→</i><span><b>pc/check_models.py</b><br><small>budget + preview</small></span></div>
+
+<footer>Mini GPU · EC-301 Computer Graphics CEP · NUST CEME · Plan v3 (ALINX AX7020, 320 × 240, 2048 triangles). Simulation numbers from Verilator against the golden model; Basys3 numbers from the earlier 160 × 120 hardware runs and Vivado 2024.1 reports.</footer>
+</div>
+</body>
+</html>

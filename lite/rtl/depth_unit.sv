@@ -85,7 +85,9 @@ module depth_unit #(
     assign rb_data = bank_rb[rb_bank_q];
 
     // popcount of the lanes that won the depth test this cycle
-    logic [CW-1:0] n_pass;
+    // n_pass_q: one register stage so the BRAM -> compare -> popcount -> 32-bit add
+    // chain is split in two (needed for timing at LANES = 8)
+    logic [CW-1:0] n_pass, n_pass_q;
     always_comb begin
         n_pass = '0;
         for (int i = 0; i < LANES; i++) n_pass = n_pass + CW'(pass[i]);
@@ -94,7 +96,7 @@ module depth_unit #(
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             s1_valid <= '0;  clear_busy <= 1'b0;  clr_addr <= '0;  clr_color <= '0;
-            pix_written <= '0;  rb_bank_q <= '0;
+            pix_written <= '0;  rb_bank_q <= '0;  n_pass_q <= '0;
         end else begin
             s1_valid  <= frag_valid;
             s1_addr   <= frag_addr;
@@ -102,8 +104,9 @@ module depth_unit #(
             s1_color  <= frag_color;
             rb_bank_q <= rb_bank;
 
+            n_pass_q <= count_reset ? '0 : n_pass;
             if (count_reset) pix_written <= '0;
-            else             pix_written <= pix_written + 32'(n_pass);
+            else             pix_written <= pix_written + 32'(n_pass_q);
 
             if (clear_start && !clear_busy) begin
                 clear_busy <= 1'b1;

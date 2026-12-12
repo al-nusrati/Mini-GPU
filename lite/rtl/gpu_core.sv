@@ -25,7 +25,7 @@ module gpu_core #(
     parameter int W        = 160,
     parameter int H        = 120,
     parameter int MAX_TRIS = 1024,
-    parameter int LANES    = 4             // <<< 1, 2, 4 or 8
+    parameter int LANES    = 1             // <<< 1, 2, 4 or 8
 ) (
     input  logic        clk,
     input  logic        rst_n,
@@ -47,7 +47,7 @@ module gpu_core #(
     localparam int RBW     = (LANES > 1) ? LG : 1;
     localparam logic [7:0] PING_ID = {4'd2, 4'(LANES)};
 
-    typedef enum logic [3:0] {S_IDLE, S_GET, S_CLEAR, S_DRAW, S_SEND,
+    typedef enum logic [3:0] {S_IDLE, S_GET, S_CLEAR, S_DRAW, S_DRAIN, S_SEND,
                               S_RD_ADDR, S_RD_LO, S_RD_HI} state_t;
     state_t state;
 
@@ -164,11 +164,15 @@ module gpu_core #(
 
             S_DRAW: begin
                 cycles <= cycles + 1;
-                if (r_done) begin
-                    reply <= {pix_written, pix_inside, pix_tested, cycles + 32'd1, 8'hD0};
-                    reply_len <= 5'd17;
-                    state <= S_SEND;
-                end
+                if (r_done) state <= S_DRAIN;     // cycles is frozen from here
+            end
+
+            // one extra cycle so the last pixels reach pix_written (it has a
+            // pipeline register for timing). Not counted in cycles.
+            S_DRAIN: begin
+                reply <= {pix_written, pix_inside, pix_tested, cycles, 8'hD0};
+                reply_len <= 5'd17;
+                state <= S_SEND;
             end
 
             S_SEND: if (out_ready) begin

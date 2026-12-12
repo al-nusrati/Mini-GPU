@@ -13,3 +13,6 @@ __pycache__/
 # results are regenerated; keep the folder
 results/*
 !results/.gitkeep
+*.bit
+mini_gpu/
+*.zip
