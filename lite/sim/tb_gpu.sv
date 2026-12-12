@@ -19,13 +19,14 @@ module tb_gpu;
 
     logic       in_valid, in_ready, out_valid, out_ready, busy, overflow;
     logic [7:0] in_data, out_data;
-    logic [10:0] tri_count;
+    logic [11:0] tri_count;
 
     gpu_core #(.W(320), .H(240), .MAX_TRIS(2048)) dut (
         .clk(clk), .rst_n(rst_n),
         .in_valid(in_valid), .in_data(in_data), .in_ready(in_ready),
         .out_valid(out_valid), .out_data(out_data), .out_ready(out_ready),
-        .busy(busy), .overflow(overflow), .tri_count(tri_count));
+        .busy(busy), .overflow(overflow), .tri_count(tri_count),
+        .disp_x('0), .disp_y('0), .disp_data());
 
     logic [7:0] scene [MAXB];
     string scene_path, out_path;

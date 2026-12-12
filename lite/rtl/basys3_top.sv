@@ -21,7 +21,7 @@ module basys3_top #(
 
     logic       rx_valid, in_ready, out_valid, out_ready, busy, overflow;
     logic [7:0] rx_data, out_data;
-    logic [10:0] tri_count;
+    logic [11:0] tri_count;
     logic       dropped;
 
     uart_rx #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_rx (
@@ -31,7 +31,8 @@ module basys3_top #(
         .clk(clk), .rst_n(rst_n),
         .in_valid(rx_valid), .in_data(rx_data), .in_ready(in_ready),
         .out_valid(out_valid), .out_data(out_data), .out_ready(out_ready),
-        .busy(busy), .overflow(overflow), .tri_count(tri_count));
+        .busy(busy), .overflow(overflow), .tri_count(tri_count),
+        .disp_x('0), .disp_y('0), .disp_data());
 
     uart_tx #(.CLKS_PER_BIT(CLKS_PER_BIT)) u_tx (
         .clk(clk), .rst_n(rst_n), .valid(out_valid), .data(out_data),
@@ -50,5 +51,5 @@ module basys3_top #(
     assign led[2]    = overflow;
     assign led[3]    = dropped;
     assign led[7:4]  = '0;
-    assign led[15:8] = (tri_count > 11'd255) ? 8'hFF : tri_count[7:0];   // saturates at 255
+    assign led[15:8] = (tri_count > 12'd255) ? 8'hFF : tri_count[7:0];   // saturates at 255
 endmodule

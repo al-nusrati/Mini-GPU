@@ -25,7 +25,7 @@ module gpu_core #(
     parameter int W        = 320,
     parameter int H        = 240,
     parameter int MAX_TRIS = 2048,
-    parameter int LANES    = 4             // <<< 1, 2, 4 or 8
+    parameter int LANES    = 8             // <<< 1, 2, 4 or 8
 ) (
     input  logic        clk,
     input  logic        rst_n,
@@ -38,7 +38,12 @@ module gpu_core #(
     // status for LEDs
     output logic        busy,
     output logic        overflow,              // too many triangles loaded
-    output logic [$clog2(MAX_TRIS):0] tri_count
+    output logic [$clog2(MAX_TRIS):0] tri_count,
+    // display read port (hdmi_out): pixel (disp_x, disp_y) -> disp_data 2 clocks later.
+    // Shares the readback port; the READ command has priority. Tie to 0 if unused.
+    input  logic [$clog2(W)-1:0] disp_x,
+    input  logic [$clog2(H)-1:0] disp_y,
+    output logic [15:0]          disp_data
 );
     localparam int IW      = $clog2(MAX_TRIS);
     localparam int LG      = $clog2(LANES);
@@ -66,6 +71,19 @@ module gpu_core #(
     logic [15:0]          rb_data;
     assign rb_addr = rb_row + (BAW'(rb_x) >> LG);
     assign rb_bank = (LANES > 1) ? RBW'(rb_x) : '0;
+
+    // display port: registered address, muxed onto the readback port when no READ runs
+    logic [BAW-1:0] d_addr, m_addr;
+    logic [RBW-1:0] d_bank, m_bank;
+    logic           reading;
+    always_ff @(posedge clk) begin
+        d_addr <= BAW'(disp_y) * BAW'(BW) + (BAW'(disp_x) >> LG);
+        d_bank <= (LANES > 1) ? RBW'(disp_x) : '0;
+    end
+    assign reading   = (state == S_RD_ADDR) || (state == S_RD_LO) || (state == S_RD_HI);
+    assign m_addr    = reading ? rb_addr : d_addr;
+    assign m_bank    = reading ? rb_bank : d_bank;
+    assign disp_data = rb_data;
     logic [31:0]  cycles;
 
     // ---------------- triangle memory --------------------------------------
@@ -96,7 +114,7 @@ module gpu_core #(
         .clk(clk), .rst_n(rst_n),
         .frag_valid(f_valid), .frag_addr(f_addr), .frag_depth(f_depth), .frag_color(f_color),
         .clear_start(clr_start), .clear_color(payload[207:192]), .clear_busy(clr_busy),
-        .rb_addr(rb_addr), .rb_bank(rb_bank), .rb_data(rb_data),
+        .rb_addr(m_addr), .rb_bank(m_bank), .rb_data(rb_data),
         .count_reset(r_start), .pix_written(pix_written));
 
     // ---------------- byte interfaces --------------------------------------

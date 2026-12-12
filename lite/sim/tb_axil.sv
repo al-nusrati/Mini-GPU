@@ -22,7 +22,15 @@ module tb_axil;
         .s_axi_wdata(wdata), .s_axi_wstrb(wstrb), .s_axi_wvalid(wvalid), .s_axi_wready(wready),
         .s_axi_bresp(bresp), .s_axi_bvalid(bvalid), .s_axi_bready(bready),
         .s_axi_araddr(araddr), .s_axi_arvalid(arvalid), .s_axi_arready(arready),
-        .s_axi_rdata(rdata), .s_axi_rresp(rresp), .s_axi_rvalid(rvalid), .s_axi_rready(rready));
+        .s_axi_rdata(rdata), .s_axi_rresp(rresp), .s_axi_rvalid(rvalid), .s_axi_rready(rready),
+        .pix_clk(pix_clk), .ser_clk(1'b0),
+        .hdmi_clk_p(), .hdmi_clk_n(), .hdmi_d_p(), .hdmi_d_n());
+
+    // 25 MHz pixel clock, phase-locked to clk (rises on every 4th clk rising edge),
+    // so the HDMI display reads run during the whole test (shares the READ port)
+    logic       pix_clk = 0;
+    logic [1:0] pdiv = 0;
+    always @(posedge clk) begin pdiv <= pdiv + 2'd1; pix_clk <= (pdiv == 2'd1); end
 
     // Signals are driven and checked on the FALLING edge, so there is no race
     // with the DUT, which changes them on the rising edge.
@@ -82,7 +90,7 @@ module tb_axil;
 
         $display("tb_axil: reading ID");
         axi_read(5'h0C, id);
-        $display("tb_axil: ID = %h (expect 47505501)", id);
+        $display("tb_axil: ID = %h (expect 47505503)", id);
 
         i = 0;
         while (i < len) begin
