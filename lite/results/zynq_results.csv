@@ -1,0 +1,3 @@
+scene,lanes,triangles,fpga_cycles,predicted_cycles,cycle_error,fpga_draw_us,arm_sw_us,speedup_vs_arm,upload_us,readback_us,draw_roundtrip_us,crc_fpga,crc_golden,pass
+teapot,8,2000,26704,26704,0,267.0,2432.9,9.11,18032.7,24797.3,270.3,97a4c3c6,97a4c3c6,True
+room,8,502,18809,18809,0,188.1,2414.6,12.84,4526.4,24779.5,191.4,6e665f0e,6e665f0e,True

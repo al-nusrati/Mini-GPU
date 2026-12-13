@@ -20,7 +20,6 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "xil_io.h"
-#include "xtime_l.h"
 #include "xparameters.h"
 #include "scene_teapot.h"
 #include "scene_room.h"
@@ -41,6 +40,21 @@
 #define REG_ID     0x0C
 #define ST_READY   0x01u
 #define ST_DROPPED 0x10u
+
+/* Timing: the Cortex-A9 global timer (in the PS), read directly, so no
+ * timer library is needed (Vitis 2024.1 SDT has no xtime_l.h).
+ * It counts at CPU clock / 2 = 333.33 MHz for the 666.67 MHz CPU set in Vivado. */
+#define GT_BASE           0xF8F00200u
+#define COUNTS_PER_SECOND 333333333ull
+typedef uint64_t XTime;
+static void timer_start(void) { Xil_Out32(GT_BASE + 0x08, Xil_In32(GT_BASE + 0x08) | 1u); }
+static void XTime_GetTime(XTime* t)
+{
+    uint32_t hi, lo;
+    do { hi = Xil_In32(GT_BASE + 0x04); lo = Xil_In32(GT_BASE + 0x00); }
+    while (hi != Xil_In32(GT_BASE + 0x04));
+    *t = ((uint64_t)hi << 32) | lo;
+}
 
 #define W 320
 #define H 240
@@ -263,6 +277,7 @@ static void wait_s(double s)
  * ======================================================================== */
 int main(void)
 {
+    timer_start();
     printf("\r\n=== Mini GPU on Zynq (AX7Z020) ===\r\n");
     uint32_t id = Xil_In32(GPU_BASE + REG_ID);
     printf("ID = %08lx (expect 47505503)\r\n", (unsigned long)id);

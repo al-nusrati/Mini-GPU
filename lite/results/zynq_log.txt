@@ -1,0 +1,35 @@
+=== Mini GPU on Zynq (AX7Z020) ===
+ID = 47505503 (expect 47505503)
+PING = GPU version 3 lanes = 8
+SCENE teapot
+triangles = 2000
+cycles = 26704
+tested = 79677
+inside = 19762
+written = 19028
+crc32 = 97a4c3c6
+arm_crc32 = 97a4c3c6
+fpga_draw_us = 267.0
+arm_sw_us = 2432.9
+speedup = 9.11
+upload_us = 18032.7
+draw_roundtrip_us = 270.3
+readback_us = 24797.3
+END
+SCENE room
+triangles = 502
+cycles = 18809
+tested = 87760
+inside = 31229
+written = 27190
+crc32 = 6e665f0e
+arm_crc32 = 6e665f0e
+fpga_draw_us = 188.1
+arm_sw_us = 2414.6
+speedup = 12.84
+upload_us = 4526.4
+draw_roundtrip_us = 191.4
+readback_us = 24779.5
+END
+DEMO: turning teapot + room on HDMI (Ctrl+C in the terminal does not stop it; reset the board)
+teapot: 22.5 frames/s (upload + draw), last draw 3723293 cycles

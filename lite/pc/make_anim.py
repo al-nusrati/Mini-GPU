@@ -41,11 +41,12 @@ def main():
         offsets.append(len(payload))
         n = 0
         for op, body in P.split_commands(data):
+            # body = opcode + payload; store only the 26-byte payload
             if op == P.LOAD_TRI:
-                payload += body
+                payload += body[1:]
                 n += 1
             elif op == P.CLEAR:
-                clear = body[0] | (body[1] << 8)
+                clear = body[1] | (body[2] << 8)
         if n > P.MAX_TRIS:
             sys.exit(f"{n} triangles > {P.MAX_TRIS}")
         counts.append(n)
